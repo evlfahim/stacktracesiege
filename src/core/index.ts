@@ -8,6 +8,8 @@
 
 export const GAME_NAME = 'StackTraceSiege';
 
+export * from './trace';
+
 /** Returns the game title; keeps the module non-empty and testable. */
 export function gameName(): string {
   return GAME_NAME;

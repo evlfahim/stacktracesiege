@@ -21,5 +21,18 @@ npm run bench    # headless performance benchmark (step 12)
 - `src/ui/` — canvas renderer, input capture, HUD.
 - `tests/` — Vitest suites (happy-dom environment).
 
-Status: step 1 scaffold complete — Vite + TypeScript + Vitest + happy-dom,
-empty `src/core/` and `src/ui/`, smoke test passing.
+Status: step 2 complete — `src/core/trace.ts` defines the `Frame`/`Trace`
+types and `parseTrace`/`parseFrame`/`parseLocation`/`formatFrame`/`formatTrace`
+for V8-style stack strings (Node, browser `file://`, async, React traces),
+with fixture traces in `tests/trace.test.ts`.
+
+## Trace parsing
+
+```ts
+import { parseTrace } from './src/core/trace';
+
+const trace = parseTrace(`TypeError: x is not a function
+    at foo (/app/src/foo.js:12:5)`);
+// { errorClass: 'TypeError', message: 'x is not a function',
+//   frames: [{ fn: 'foo', file: '/app/src/foo.js', line: 12, col: 5 }] }
+```
