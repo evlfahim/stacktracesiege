@@ -21,7 +21,18 @@ npm run bench    # headless performance benchmark (step 12)
 - `src/ui/` — canvas renderer, input capture, HUD.
 - `tests/` — Vitest suites (happy-dom environment).
 
-Status: step 4 complete — `src/core/damage.ts` implements the
+Status: step 5 complete — `src/core/fix.ts` implements minimal-fix
+detection: `diffEdit` compares a typed edit against the canonical fix,
+`detectFixBonus` awards the Fix Bonus only for the *shortest correct*
+edit (correct = equals the fix or one of its alternatives; minimal = no
+shorter correct spelling exists), and points scale with the edit distance
+between the buggy line and the fix (`FIX_BONUS_BASE + FIX_BONUS_SCALE *
+editDistance`). `DEFAULT_FIXES` is a catalog of canonical one-line fixes
+tagged by bug class (`== -> ===`, missing `await`, off-by-one, stray `!`),
+and `parseFix` builds fixes from raw `buggy => fix | alternatives`
+strings. Verified by `tests/fix.test.ts` (24 tests).
+
+Earlier: step 4 — `src/core/damage.ts` implements the
 keystroke-efficiency damage formula `damage = BASE_DAMAGE * (frameLength /
 charsTyped) * accuracyMultiplier(errors)`: perfect typing yields exactly
 BASE_DAMAGE, extra characters strictly reduce damage, and the player's
@@ -68,4 +79,20 @@ const frame = { fn: 'foo', file: '/app/src/foo.js', line: 12, col: 5 };
 computeDamage(frame, frameLength(frame), 0); // === BASE_DAMAGE (perfect typing)
 computeDamage(frame, frameLength(frame) + 10, 0); // < BASE_DAMAGE (extra chars dilute)
 computeDamage(frame, frameLength(frame), 2); // < perfect (errors multiply down)
+```
+
+## Minimal-fix bonus
+
+```ts
+import { detectFixBonus, DEFAULT_FIXES, editDistance } from './src/core';
+
+const fix = DEFAULT_FIXES[0]; // { buggy: 'if (x == y) {', fix: 'if (x === y) {' }
+detectFixBonus(fix.fix, fix).bonus;      // true  — canonical fix typed
+detectFixBonus(fix.buggy, fix).bonus;    // false — wrong edit
+// With a shorter alternative correct spelling, only the shortest earns:
+const withAlt = { buggy: 'if (x == y){', fix: 'if (x === y){', alternatives: ['if (x===y){'] };
+detectFixBonus(withAlt.fix, withAlt).bonus;       // false — not the shortest
+detectFixBonus(withAlt.alternatives![0], withAlt).bonus; // true
+// Points scale with how much the fix changes the line:
+editDistance(fix); // 1  (== -> ===)
 ```
