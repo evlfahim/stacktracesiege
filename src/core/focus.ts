@@ -157,6 +157,10 @@ export function createFocusMeter(options: FocusOptions = {}): FocusMeter {
       wordLength++;
       const before = charge;
       charge = Math.min(threshold, charge + perKey);
+      // Clamped-aware: only the charge that actually landed on the meter
+      // belongs to this word. When the meter is already at threshold, extra
+      // correct keys add nothing live — so banking a short word at the
+      // threshold subtracts 0 and leaves the meter untouched.
       wordLiveCharge += charge - before;
     } else {
       errors++;
