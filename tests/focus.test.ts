@@ -126,7 +126,9 @@ describe('focus meter basics', () => {
     meter.key(false);
     expect(meter.state().charge).toBe(0); // 2 - 4 clamped
     typeWord(meter, 'ab'); // short word (2 < 3): banks its 4 charge
-    expect(meter.state().charge).toBe(0); // 4 - 4 = 0
+    // charge before the word was 0 (error clamped it); the word added 4 live,
+    // banking subtracts exactly those 4 → back to 0.
+    expect(meter.state().charge).toBe(0);
     expect(meter.state().wordCharge).toBe(4);
     for (let i = 0; i < 5; i++) meter.key(true); // 10 = threshold
     expect(meter.state().ready).toBe(true);

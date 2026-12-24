@@ -166,11 +166,15 @@ export function createFocusMeter(options: FocusOptions = {}): FocusMeter {
 
   function word(): void {
     words++;
+    // TEMP DEBUG (step 7): confirm which branch executes and why wordCharge stays 0.
+    console.log(
+      `[focus.word] wordLength=${wordLength} wordLiveCharge=${wordLiveCharge} minWordLength=${minWordLength} charge=${charge} wordCharge=${wordCharge}`
+    );
     if (wordLength > 0 && wordLength < minWordLength) {
       // Bank the short word's charge: it counts toward nothing. Subtract
-      // exactly what this word contributed (clamped at the threshold), so
-      // the live charge returns to what it was before the word started.
-      wordCharge += wordLength * perKey;
+      // exactly what this word contributed (clamped-aware), so the live
+      // charge returns to what it was before the word started.
+      wordCharge += wordLiveCharge;
       charge = Math.max(0, charge - wordLiveCharge);
     }
     // A long word's charge stays live and counts toward the threshold.
