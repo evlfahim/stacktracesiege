@@ -34,7 +34,7 @@ Core logic lives in `src/core/` (pure TS, no DOM, no canvas) and the UI in `src/
 - [x] 3. Build the trace corpus loader plus a seeded generator that emits frames tagged by error class — verify with `npm test -- corpus`
 - [x] 4. Implement `computeDamage(frame, charsTyped, errors)` in pure TS — verify with a test asserting damage inside the player's active zone exceeds a threshold and that extra characters strictly reduce it
 - [x] 5. Implement minimal-fix detection: diff the typed edit against the canonical fix and award the bonus only for the shortest correct edit — verify with `npx vitest run tests/fix.test.ts`
-- [ ] 6. Implement the seeded RNG and the wave spawner (spawn cadence, descent, baseline breach) — verify with `npx vitest run tests/wave.test.ts`
+- [x] 6. Implement the seeded RNG and the wave spawner (spawn cadence, descent, baseline breach) — verify with `npx vitest run tests/wave.test.ts`
 - [ ] 7. Implement the Focus/Overclock meter requiring accumulated correct keystrokes — verify with a test across 5 seeds that it never fires from one isolated word
 - [ ] 8. Implement the game reducer (`type`, `submit`, `tick`, `pause`) with invariants on hp/score/lives — verify with `npx vitest run tests/reducer.test.ts` plus a property test for monotonic score
 - [ ] 9. Build the canvas renderer and input capture bound to the reducer, with the damage-preview HUD — verify with `npm run build` and a happy-dom mount test
