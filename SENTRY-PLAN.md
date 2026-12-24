@@ -35,11 +35,13 @@ Core logic lives in `src/core/` (pure TS, no DOM, no canvas) and the UI in `src/
 - [x] 4. Implement `computeDamage(frame, charsTyped, errors)` in pure TS — verify with a test asserting damage inside the player's active zone exceeds a threshold and that extra characters strictly reduce it
 - [x] 5. Implement minimal-fix detection: diff the typed edit against the canonical fix and award the bonus only for the shortest correct edit — verify with `npx vitest run tests/fix.test.ts`
 - [x] 6. Implement the seeded RNG and the wave spawner (spawn cadence, descent, baseline breach) — verify with `npx vitest run tests/wave.test.ts`
-- [ ] 7. Implement the Focus/Overclock meter requiring accumulated correct keystrokes — verify with a test across 5 seeds that it never fires from one isolated word
-- [ ] 8. Implement the game reducer (`type`, `submit`, `tick`, `pause`) with invariants on hp/score/lives — verify with `npx vitest run tests/reducer.test.ts` plus a property test for monotonic score
-- [ ] 9. Build the canvas renderer and input capture bound to the reducer, with the damage-preview HUD — verify with `npm run build` and a happy-dom mount test
-- [ ] 10. Add the difficulty curve so wave depth and frame length scale with level — verify with `npx vitest run tests/difficulty.test.ts` asserting monotonic increase
-- [ ] 11. Add keyboard-only accessibility, pause, reduced-motion, and WebAudio feedback — verify with `npx vitest run tests/a11y.test.ts`
-- [ ] 12. Add a headless performance benchmark — verify with `npm run bench` asserting 60fps at 40 enemies
-- [ ] 13. Wire the plugin surface: `createSiege()` factory, `plugin.json`, and an example adapter that feeds a custom corpus — verify with `node scripts/check-plugin.mjs`
-- [ ] 14. Write the README with run instructions, the scoring formula, seed sharing, and how to wrap the core as a plugin — verify with `npm test && npm run build && ls dist`
+- [ ] 7. Debug the `word()` method in `src/core/focus.ts`: add temporary console.log inside `word()` to print `wordLength`, `wordLiveCharge`, and `minWordLength`, clear vitest cache (`rm -rf node_modules/.vite`), run `npx vitest run tests/focus.test.ts` and inspect output to confirm which branch executes and why `wordCharge` stays 0 — verify by seeing the log output and understanding the root cause
+- [ ] 8. Fix the banking logic in `word()` based on the debug findings: ensure `wordLength` is properly tracked and `wordLiveCharge` is correctly subtracted at word completion, then fix the two failing tests (`honors custom options` and `sustained typing across many words`) by correcting their expected values or the implementation — verify with `npx vitest run tests/focus.test.ts` showing all 16 tests passing
+- [ ] 9. Run the full test suite `npm test` to confirm the focus meter changes don't break any other tests (especially wave, reducer, damage tests), and verify the 5-seed simulation still passes showing bursts fire deterministically and never from a single isolated word — verify by seeing all tests pass with no regressions
+- [ ] 10. Implement the game reducer (`type`, `submit`, `tick`, `pause`) with invariants on hp/score/lives — verify with `npx vitest run tests/reducer.test.ts` plus a property test for monotonic score
+- [ ] 11. Build the canvas renderer and input capture bound to the reducer, with the damage-preview HUD — verify with `npm run build` and a happy-dom mount test
+- [ ] 12. Add the difficulty curve so wave depth and frame length scale with level — verify with `npx vitest run tests/difficulty.test.ts` asserting monotonic increase
+- [ ] 13. Add keyboard-only accessibility, pause, reduced-motion, and WebAudio feedback — verify with `npx vitest run tests/a11y.test.ts`
+- [ ] 14. Add a headless performance benchmark — verify with `npm run bench` asserting 60fps at 40 enemies
+- [ ] 15. Wire the plugin surface: `createSiege()` factory, `plugin.json`, and an example adapter that feeds a custom corpus — verify with `node scripts/check-plugin.mjs`
+- [ ] 16. Write the README with run instructions, the scoring formula, seed sharing, and how to wrap the core as a plugin — verify with `npm test && npm run build && ls dist`
