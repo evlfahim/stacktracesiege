@@ -32,7 +32,7 @@ Core logic lives in `src/core/` (pure TS, no DOM, no canvas) and the UI in `src/
 - [x] 1. Scaffold the project: `npm create vite` with TypeScript, add Vitest + happy-dom, create empty `src/core/` and `src/ui/`, and land a smoke test — verify with `npm test`
 - [x] 2. Define the frame/trace types and a parser that turns raw stack strings into `{fn, file, line, col}` frames, with fixture traces — verify with `npx vitest run tests/trace.test.ts`
 - [x] 3. Build the trace corpus loader plus a seeded generator that emits frames tagged by error class — verify with `npm test -- corpus`
-- [ ] 4. Implement `computeDamage(frame, charsTyped, errors)` in pure TS — verify with a test asserting damage inside the player's active zone exceeds a threshold and that extra characters strictly reduce it
+- [x] 4. Implement `computeDamage(frame, charsTyped, errors)` in pure TS — verify with a test asserting damage inside the player's active zone exceeds a threshold and that extra characters strictly reduce it
 - [ ] 5. Implement minimal-fix detection: diff the typed edit against the canonical fix and award the bonus only for the shortest correct edit — verify with `npx vitest run tests/fix.test.ts`
 - [ ] 6. Implement the seeded RNG and the wave spawner (spawn cadence, descent, baseline breach) — verify with `npx vitest run tests/wave.test.ts`
 - [ ] 7. Implement the Focus/Overclock meter requiring accumulated correct keystrokes — verify with a test across 5 seeds that it never fires from one isolated word
