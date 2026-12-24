@@ -125,23 +125,28 @@ describe('focus meter basics', () => {
     expect(meter.state().charge).toBe(2);
     meter.key(false);
     expect(meter.state().charge).toBe(0); // 2 - 4 clamped
+    meter.word(); // close the word boundary so 'ab' starts a clean word
     typeWord(meter, 'ab'); // short word (2 < 3): banks its 4 charge
     // charge before the word was 0 (error clamped it); the word added 4 live,
     // banking subtracts exactly those 4 → back to 0.
     expect(meter.state().charge).toBe(0);
-    expect(meter.state().wordCharge).toBe(4);
+    // wordCharge records earned charge: 2 from the standalone correct key
+    // (a 1-char short word, banked by the word() above) + 4 from 'ab'.
+    expect(meter.state().wordCharge).toBe(6);
     for (let i = 0; i < 5; i++) meter.key(true); // 10 = threshold
+    meter.word(); // close the word boundary so 'cd' starts a clean word
     expect(meter.state().ready).toBe(true);
     // The banked short-word charge must not be clawed back by a later
     // short word: complete 'cd' (2 chars) — charge stays at threshold.
     typeWord(meter, 'cd');
     expect(meter.state().charge).toBe(10);
-    expect(meter.state().wordCharge).toBe(8);
+    expect(meter.state().wordCharge).toBe(10); // 6 + 4 from 'cd' (2 keys × 2) (2 keys × 2)
   });
 
   it('a short word typed while the meter is clamped at threshold banks cleanly', () => {
     const meter = createFocusMeter({ threshold: 10 });
     for (let i = 0; i < 10; i++) meter.key(true); // charge = 10 (threshold)
+    meter.word(); // close the word boundary so 'ab' starts a clean word
     typeWord(meter, 'ab'); // 2 chars: banks 2, live charge unchanged
     expect(meter.state().charge).toBe(10);
     expect(meter.state().wordCharge).toBe(2);
@@ -186,31 +191,39 @@ describe('isolated-word rule', () => {
     const words = ['tick', 'walk', 'flush', 'spawn', 'mount', 'render', 'reduce', 'expand'];
     // Lengths: 4, 4, 5, 5, 5, 6, 6, 6 — the first five are short (< 6),
     // the last three are long (>= 6) and keep their charge live.
-    // Type every word except the last, then check readiness.
-    for (const w of words.slice(0, -1)) typeWord(meter, w);
+    // Type every word except the last three, then check readiness.
+    for (const w of words.slice(0, -3)) typeWord(meter, w);
     // 5 short words (4+4+5+5+5 = 23 chars) bank their charge at completion:
     // live charge is 0 and 23 sits in wordCharge. Not ready.
     expect(meter.state().charge).toBe(0);
     expect(meter.state().wordCharge).toBe(23);
     expect(meter.state().ready).toBe(false);
-    // Finish the last word ('expand', 6 chars — long): its 6 charge stays
-    // live. Still not ready.
-    for (const ch of words[words.length - 1]) meter.key(true);
-    meter.word();
-    expect(meter.state().charge).toBe(6);
+    // Finish the last three words ('render', 'reduce', 'expand' — 6 chars
+    // each, long): their 18 charge stays live. Still not ready.
+    for (const w of words.slice(-3)) {
+      for (const ch of w) meter.key(true);
+      meter.word();
+    }
+    expect(meter.state().charge).toBe(18);
     expect(meter.state().wordCharge).toBe(23);
     expect(meter.state().ready).toBe(false);
     expect(meter.fire()).toBeNull();
-    // Sustained typing past the word boundary: 34 more correct keystrokes
+    // Sustained typing past the word boundary: 22 more correct keystrokes
     // push the meter to the threshold → ready → burst.
-    for (let i = 0; i < 34; i++) meter.key(true);
+    for (let i = 0; i < 22; i++) meter.key(true);
     expect(meter.state().ready).toBe(true);
     const event = meter.fire();
     expect(event).not.toBeNull();
     expect(event!.words).toBe(8);
-    // A short word completed afterwards must not claw the charge back.
+    // A short word completed afterwards must not claw the charge back:
+    // recharge to 10, then complete 'tick' — its 4 charge banks away and
+    // the meter returns to exactly 10 (never below the pre-word value).
+    for (let i = 0; i < 10; i++) meter.key(true);
+    meter.word(); // close the word boundary so 'tick' starts a clean word
+    expect(meter.state().charge).toBe(10);
     typeWord(meter, 'tick');
-    expect(meter.state().charge).toBe(36);
+    expect(meter.state().charge).toBe(10);
+    expect(meter.state().wordCharge).toBe(27); // 23 + 4 from 'tick'
   });
 });
 
