@@ -14,6 +14,7 @@ export * from './corpus';
 export * from './generator';
 export * from './damage';
 export * from './fix';
+export * from './wave';
 
 /** Returns the game title; keeps the module non-empty and testable. */
 export function gameName(): string {

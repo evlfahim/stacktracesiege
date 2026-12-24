@@ -21,7 +21,19 @@ npm run bench    # headless performance benchmark (step 12)
 - `src/ui/` — canvas renderer, input capture, HUD.
 - `tests/` — Vitest suites (happy-dom environment).
 
-Status: step 5 complete — `src/core/fix.ts` implements minimal-fix
+Status: step 6 complete — `src/core/wave.ts` implements the seeded wave
+spawner: `createWave({ seed, ... })` owns the enemy lifecycle with spawn
+cadence (interval tightens 8% per wave, ±20% deterministic jitter, first
+spawn at t = 0), descent (normalized y ∈ [0, 1], speed grows 8% per wave),
+and baseline breaches (configurable baseline, breach events carry enemy /
+time / wave). `damage`/`kill` remove enemies; `state()` snapshots
+{ time, wave, enemies, breaches, kills, spawnCount }; `reset()` re-seeds
+everything so a reset replays identically. The conservation law
+`breaches + kills + live === spawnCount` holds over long runs. Verified by
+`tests/wave.test.ts` (24 tests, including full determinism: same seed +
+same ticks → identical states, and different seeds → different waves).
+
+Earlier: step 5 — `src/core/fix.ts` implements minimal-fix
 detection: `diffEdit` compares a typed edit against the canonical fix,
 `detectFixBonus` awards the Fix Bonus only for the *shortest correct*
 edit (correct = equals the fix or one of its alternatives; minimal = no
@@ -95,4 +107,16 @@ detectFixBonus(withAlt.fix, withAlt).bonus;       // false — not the shortest
 detectFixBonus(withAlt.alternatives![0], withAlt).bonus; // true
 // Points scale with how much the fix changes the line:
 editDistance(fix); // 1  (== -> ===)
+```
+
+## Seeded waves
+
+```ts
+import { createWave } from './src/core';
+
+const wave = createWave({ seed: 'wave-42', spawnInterval: 1, speed: 0.05 });
+wave.tick(1);            // spawns on cadence, descends enemies, returns breaches
+wave.state().enemies;    // [{ id, trace, frame, x, y, speed, hp, ... }]
+wave.kill(wave.state().enemies[0].id); // true — enemy removed, kills++
+wave.reset();            // re-seeds everything: replays identically
 ```
