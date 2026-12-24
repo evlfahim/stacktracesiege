@@ -169,8 +169,9 @@ export function createGame(options: GameOptions = {}): Game {
   const focus: FocusMeter = createFocusMeter(options.focusOptions);
 
   // Deterministic assignment of fixes to `bug` enemies: every newly spawned
-  // enemy is checked in spawn order against a forked RNG.
-  const bugRng = createRng(`${seed}::bugs`);
+  // enemy is checked in spawn order against a forked RNG. The RNG is a
+  // mutable binding so `reset()` can re-seed it and replay identically.
+  let bugRng = createRng(`${seed}::bugs`);
   const fixes = new Map<number, Fix>();
   const seenIds = new Set<number>();
   // Enemies killed by a breach (they leave the wave but keep their fix).
@@ -226,14 +227,19 @@ export function createGame(options: GameOptions = {}): Game {
   /**
    * Ensures a typing target exists, spawning one at t = 0 if needed.
    * The wave spawner fires its first spawn at t = 0, so a game that has
-   * never ticked still has a target to type at.
+   * never ticked still has a target to type at. The spawned enemy becomes
+   * the current target so subsequent lookups find it.
    */
   function ensureTarget(): Enemy | null {
     let enemy = findTarget() ?? null;
     if (!enemy) {
       assignFixes();
-      enemy = wave.spawn();
+      const spawned = wave.spawn();
       assignFixes();
+      if (spawned) {
+        targetId = spawned.id;
+        enemy = spawned;
+      }
     }
     return enemy;
   }
@@ -251,33 +257,7 @@ export function createGame(options: GameOptions = {}): Game {
     return formatFrame(enemy.frame);
   }
 
-  /**
-   * The canonical string the current target is typing, or null when there
-   * is no live target. Materializes the t = 0 spawn if the game has never
-   * ticked (the wave spawner fires its first spawn at t = 0).
-   */
-  function currentTargetText(): string | null {
-    if (targetId === null || !findTarget()) {
-      ensureTarget();
-      const enemy = findTarget();
-      return enemy ? targetTextOf(enemy) : null;
-    }
-    const enemy = findTarget()!;
-    return targetTextOf(enemy);
-  }
 
-  /**
-   * The current target's id, materializing the t = 0 spawn when needed
-   * (the wave spawner fires its first spawn at t = 0).
-   */
-  function currentTargetId(): number | null {
-    if (targetId === null || !findTarget()) {
-      ensureTarget();
-      const enemy = findTarget();
-      return enemy ? enemy.id : null;
-    }
-    return targetId;
-  }
 
   /** Picks the enemy closest to the baseline, preferring one starting with `char`. */
   function pickTarget(char: string): Enemy | null {
@@ -364,7 +344,10 @@ export function createGame(options: GameOptions = {}): Game {
     }
     // Fix phase: award the Fix Bonus only for the shortest correct edit.
     const fix = fixes.get(enemy.id);
-    const result = fix ? detectFixBonus(typed, fix) : { bonus: false, points: 0 };
+    const result = fix
+      ? detectFixBonus(typed, fix)
+      : { bonus: false, correct: false, minimal: false, points: 0 };
+    if (!result.correct) return state(); // wrong edit: keep typing
     lastFixBonus = result.points;
     killTarget();
     return state();
@@ -377,6 +360,11 @@ export function createGame(options: GameOptions = {}): Game {
     // fix-assignment RNG stays in spawn order.
     assignFixes();
     const events = wave.tick(dt);
+    // The t = 0 spawn (if any) becomes the default typing target.
+    if (targetId === null) {
+      const first = wave.state().enemies[0];
+      if (first) targetId = first.id;
+    }
     focus.tick(dt);
     for (const event of events) {
       breaches++;
@@ -414,6 +402,7 @@ export function createGame(options: GameOptions = {}): Game {
   function doReset(): GameState {
     wave.reset();
     focus.reset();
+    bugRng = createRng(`${seed}::bugs`);
     fixes.clear();
     seenIds.clear();
     breachedIds.clear();
@@ -431,6 +420,9 @@ export function createGame(options: GameOptions = {}): Game {
 
   function state(): GameState {
     const ws = wave.state();
+    // Read-only snapshot: never materialize a target. The t = 0 spawn is
+    // materialized by `type`/`submit` actions instead.
+    const target = findTarget();
     return {
       seed,
       status,
@@ -443,8 +435,8 @@ export function createGame(options: GameOptions = {}): Game {
       kills,
       breaches,
       enemies: ws.enemies.map((e) => ({ ...e })),
-      targetId: currentTargetId(),
-      targetText: currentTargetText(),
+      targetId: target ? target.id : null,
+      targetText: target ? targetTextOf(target) : null,
       typed,
       charsTyped,
       errors,

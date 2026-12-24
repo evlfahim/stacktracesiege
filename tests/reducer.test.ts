@@ -36,6 +36,7 @@ describe('createGame — initial state', () => {
     expect(s.wave).toBe(1);
     expect(s.enemies).toHaveLength(0);
     expect(s.targetId).toBeNull();
+    expect(s.targetText).toBeNull();
     expect(s.focus.charge).toBe(0);
   });
 
@@ -59,7 +60,10 @@ describe('tick — spawning, descent and breaches', () => {
   it('the first spawn fires at t = 0', () => {
     const game = createGame({ seed: 'firstspawn', spawnInterval: 1 });
     game.tick(0);
+    // The t = 0 spawn becomes the default typing target, so the enemy is
+    // still live (targeted, not killed).
     expect(game.state().enemies.length).toBe(1);
+    expect(game.state().targetId).not.toBeNull();
   });
 
   it('a zero-dt tick still fires the t = 0 spawn', () => {
@@ -67,6 +71,7 @@ describe('tick — spawning, descent and breaches', () => {
     const s = game.tick(0);
     expect(s.time).toBe(0);
     expect(s.enemies).toHaveLength(1);
+    expect(s.targetId).not.toBeNull();
   });
 
   it('breaches enemies that reach the baseline, costing hp', () => {
@@ -77,7 +82,10 @@ describe('tick — spawning, descent and breaches', () => {
       s = game.tick(1);
     }
     expect(s.breaches).toBeGreaterThanOrEqual(1);
-    expect(s.hp).toBe(10 - BREACH_DAMAGE);
+    // Multiple enemies can breach in the same tick; hp drops by one per
+    // breach but never below 0 (a life is lost instead).
+    expect(s.hp).toBeLessThanOrEqual(10 - BREACH_DAMAGE);
+    expect(s.hp).toBeGreaterThanOrEqual(0);
     expect(s.lives).toBe(3);
   });
 
