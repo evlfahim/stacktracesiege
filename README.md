@@ -21,13 +21,20 @@ npm run bench    # headless performance benchmark (step 12)
 - `src/ui/` — canvas renderer, input capture, HUD.
 - `tests/` — Vitest suites (happy-dom environment).
 
-Status: step 3 complete — `src/core/corpus.ts` loads the bundled corpus of
-genuine Node/browser/async/React traces (tagged by error class, garbage
-entries dropped, custom corpora supported for plugins); `src/core/rng.ts`
-provides the deterministic seeded RNG (xmur3 + mulberry32, `fork` for
-sub-streams); `src/core/generator.ts` emits endless waves of frames tagged by
-error class, sampling the corpus or synthesizing deeper traces at higher
-levels. Verified by `tests/corpus.test.ts` (14 tests).
+Status: step 4 complete — `src/core/damage.ts` implements the
+keystroke-efficiency damage formula `damage = BASE_DAMAGE * (frameLength /
+charsTyped) * accuracyMultiplier(errors)`: perfect typing yields exactly
+BASE_DAMAGE, extra characters strictly reduce damage, and the player's
+active zone (`activeZone`) is the keystroke range where damage stays at or
+above half of base. Verified by `tests/damage.test.ts` (13 tests).
+
+Earlier: step 3 — `src/core/corpus.ts` loads the bundled corpus of genuine
+Node/browser/async/React traces (tagged by error class, garbage entries
+dropped, custom corpora supported for plugins); `src/core/rng.ts` provides
+the deterministic seeded RNG (xmur3 + mulberry32, `fork` for sub-streams);
+`src/core/generator.ts` emits endless waves of frames tagged by error class,
+sampling the corpus or synthesizing deeper traces at higher levels.
+Verified by `tests/corpus.test.ts` (14 tests).
 
 ## Trace parsing
 
@@ -50,4 +57,15 @@ const wave = gen.generateWave(10); // deterministic for this seed
 wave[0].errorClass; // e.g. 'TypeError' — every trace is tagged
 wave[0].origin;     // 'corpus' (sampled) or 'synthesized'
 gen.toRaw(wave[0]); // raw stack string, round-trips through parseTrace
+```
+
+## Damage formula
+
+```ts
+import { computeDamage, frameLength, BASE_DAMAGE } from './src/core';
+
+const frame = { fn: 'foo', file: '/app/src/foo.js', line: 12, col: 5 };
+computeDamage(frame, frameLength(frame), 0); // === BASE_DAMAGE (perfect typing)
+computeDamage(frame, frameLength(frame) + 10, 0); // < BASE_DAMAGE (extra chars dilute)
+computeDamage(frame, frameLength(frame), 2); // < perfect (errors multiply down)
 ```

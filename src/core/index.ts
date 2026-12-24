@@ -12,6 +12,7 @@ export * from './trace';
 export * from './rng';
 export * from './corpus';
 export * from './generator';
+export * from './damage';
 
 /** Returns the game title; keeps the module non-empty and testable. */
 export function gameName(): string {
