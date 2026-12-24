@@ -1,6 +1,7 @@
 # dependencies and build output (rebuilt from the code, never committed)
 node_modules/
 dist/
+dist-ssr/
 build/
 out/
 release/
@@ -10,6 +11,7 @@ target/
 __pycache__/
 .venv/
 *.tsbuildinfo
+
 # packaged apps and installers
 *.AppImage
 *.deb
@@ -18,14 +20,26 @@ __pycache__/
 *.msi
 *.dmg
 *.vsix
+
 # local data, logs and secrets
 *.db
 *.db-wal
-*.db-shm
 *.sqlite
 *.sqlite3
 *.log
+logs/
 .env
 .env.*
 !.env.example
+*.local
 .DS_Store
+
+# editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
