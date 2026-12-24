@@ -9,16 +9,6 @@ import {
   createFocusMeter,
   type FocusMeter,
 } from '../src/core/focus';
-import {
-  CHARGE_PER_CORRECT_KEY,
-  CHARGE_PER_ERROR,
-  CHARGE_THRESHOLD,
-  DECAY_PER_SECOND,
-  MIN_WORD_LENGTH,
-  OVERCLOCK_DURATION,
-  createFocusMeter,
-  type FocusMeter,
-} from '../src/core/focus';
 import { createWave } from '../src/core/wave';
 import { formatFrame } from '../src/core/trace';
 
@@ -146,6 +136,15 @@ describe('focus meter basics', () => {
     expect(meter.state().charge).toBe(10);
     expect(meter.state().wordCharge).toBe(8);
   });
+
+  it('a short word typed while the meter is clamped at threshold banks cleanly', () => {
+    const meter = createFocusMeter({ threshold: 10 });
+    for (let i = 0; i < 10; i++) meter.key(true); // charge = 10 (threshold)
+    typeWord(meter, 'ab'); // 2 chars: banks 2, live charge unchanged
+    expect(meter.state().charge).toBe(10);
+    expect(meter.state().wordCharge).toBe(2);
+    expect(meter.state().ready).toBe(true);
+  });
 });
 
 describe('isolated-word rule', () => {
@@ -183,24 +182,26 @@ describe('isolated-word rule', () => {
   it('sustained typing across many words fires; one word alone does not', () => {
     const meter = createFocusMeter();
     const words = ['tick', 'walk', 'flush', 'spawn', 'mount', 'render', 'reduce', 'expand'];
+    // Lengths: 4, 4, 5, 5, 5, 6, 6, 6 — the first five are short (< 6),
+    // the last three are long (>= 6) and keep their charge live.
     // Type every word except the last, then check readiness.
     for (const w of words.slice(0, -1)) typeWord(meter, w);
-    // 7 words * 4 chars = 28 charge. Every word is short (< 6 chars), so
-    // each word's charge is banked at completion: live charge is 0 and 28
-    // sits in wordCharge. Not ready.
+    // 5 short words (4+4+5+5+5 = 23 chars) bank their charge at completion:
+    // live charge is 0 and 23 sits in wordCharge. Not ready.
     expect(meter.state().charge).toBe(0);
-    expect(meter.state().wordCharge).toBe(28);
+    expect(meter.state().wordCharge).toBe(23);
     expect(meter.state().ready).toBe(false);
-    // Finish the last word: still all banked, still not ready.
+    // Finish the last word ('expand', 6 chars — long): its 6 charge stays
+    // live. Still not ready.
     for (const ch of words[words.length - 1]) meter.key(true);
     meter.word();
-    expect(meter.state().charge).toBe(0);
-    expect(meter.state().wordCharge).toBe(32);
+    expect(meter.state().charge).toBe(6);
+    expect(meter.state().wordCharge).toBe(23);
     expect(meter.state().ready).toBe(false);
     expect(meter.fire()).toBeNull();
-    // Sustained typing past the word boundary: 40 correct keystrokes push
-    // the meter to the threshold → ready → burst.
-    for (let i = 0; i < 40; i++) meter.key(true);
+    // Sustained typing past the word boundary: 34 more correct keystrokes
+    // push the meter to the threshold → ready → burst.
+    for (let i = 0; i < 34; i++) meter.key(true);
     expect(meter.state().ready).toBe(true);
     const event = meter.fire();
     expect(event).not.toBeNull();

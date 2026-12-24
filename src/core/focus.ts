@@ -146,7 +146,7 @@ export function createFocusMeter(options: FocusOptions = {}): FocusMeter {
   let words = 0;
   let wordCharge = 0;
   let wordLength = 0;
-  let longWordCharge = 0;
+  let wordLiveCharge = 0; // charge the *current* word added to `charge`
   let bursts = 0;
   let history: OverclockEvent[] = [];
   let overclockRemaining = 0;
@@ -155,7 +155,9 @@ export function createFocusMeter(options: FocusOptions = {}): FocusMeter {
     if (correct) {
       correctKeystrokes++;
       wordLength++;
+      const before = charge;
       charge = Math.min(threshold, charge + perKey);
+      wordLiveCharge += charge - before;
     } else {
       errors++;
       charge = Math.max(0, charge - perError);
@@ -165,16 +167,15 @@ export function createFocusMeter(options: FocusOptions = {}): FocusMeter {
   function word(): void {
     words++;
     if (wordLength > 0 && wordLength < minWordLength) {
-      // Bank the short word's charge: it counts toward nothing.
-      const banked = wordLength * perKey;
-      wordCharge += banked;
-      charge = Math.max(0, charge - banked);
-    } else if (wordLength >= minWordLength) {
-      // A long word's full charge counts toward the threshold; keep the
-      // charge it contributed so later short words can't claw it back.
-      longWordCharge += wordLength * perKey;
+      // Bank the short word's charge: it counts toward nothing. Subtract
+      // exactly what this word contributed (clamped at the threshold), so
+      // the live charge returns to what it was before the word started.
+      wordCharge += wordLength * perKey;
+      charge = Math.max(0, charge - wordLiveCharge);
     }
+    // A long word's charge stays live and counts toward the threshold.
     wordLength = 0;
+    wordLiveCharge = 0;
   }
 
   function tick(dt: number): void {
@@ -222,7 +223,7 @@ export function createFocusMeter(options: FocusOptions = {}): FocusMeter {
     words = 0;
     wordCharge = 0;
     wordLength = 0;
-    longWordCharge = 0;
+    wordLiveCharge = 0;
     bursts = 0;
     history = [];
     overclockRemaining = 0;
