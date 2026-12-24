@@ -29,7 +29,7 @@ TypeScript + Node 20, Vite for dev/build, Vitest + happy-dom for tests, Canvas 2
 Core logic lives in `src/core/` (pure TS, no DOM, no canvas) and the UI in `src/ui/`. The package exports `createSiege({ mount, corpus, rng, onScore })` returning `{ state, type, submit, tick, destroy }`, so a plugin only supplies a mount node, a trace corpus (e.g. live Sentry issues) and a renderer — the same core can be wrapped as a Jarvis panel, a VS Code webview, or a headless scoring bot.
 
 ## Steps
-- [ ] 1. Scaffold the project: `npm create vite` with TypeScript, add Vitest + happy-dom, create empty `src/core/` and `src/ui/`, and land a smoke test — verify with `npm test`
+- [x] 1. Scaffold the project: `npm create vite` with TypeScript, add Vitest + happy-dom, create empty `src/core/` and `src/ui/`, and land a smoke test — verify with `npm test`
 - [ ] 2. Define the frame/trace types and a parser that turns raw stack strings into `{fn, file, line, col}` frames, with fixture traces — verify with `npx vitest run tests/trace.test.ts`
 - [ ] 3. Build the trace corpus loader plus a seeded generator that emits frames tagged by error class — verify with `npm test -- corpus`
 - [ ] 4. Implement `computeDamage(frame, charsTyped, errors)` in pure TS — verify with a test asserting damage inside the player's active zone exceeds a threshold and that extra characters strictly reduce it
