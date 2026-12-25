@@ -41,7 +41,7 @@ Core logic lives in `src/core/` (pure TS, no DOM, no canvas) and the UI in `src/
 - [x] 10. Fix ensureTarget() in src/core/reducer.ts so it sets targetId when spawning a new enemy, then run `npx vitest run tests/reducer.test.ts` and fix the resulting failures (including the doTick breach test expectations) until the suite passes
 - [x] 11. Run the monotonic-score property test and the full reducer suite (`npx vitest run tests/reducer.test.ts`), confirming hp/score/lives invariants hold across the property test
 - [x] 12. Run the full test suite `npm test` to confirm the reducer changes don't regress wave/focus/damage/fix/corpus/trace tests, then mark step 10 complete in SENTRY-PLAN.md and commit
-- [ ] 13. Build the canvas renderer and input capture bound to the reducer, with the damage-preview HUD — verify with `npm run build` and a happy-dom mount test
+- [x] 13. Build the canvas renderer and input capture bound to the reducer, with the damage-preview HUD — verify with `npm run build` and a happy-dom mount test
 - [ ] 14. Add the difficulty curve so wave depth and frame length scale with level — verify with `npx vitest run tests/difficulty.test.ts` asserting monotonic increase
 - [ ] 15. Add keyboard-only accessibility, pause, reduced-motion, and WebAudio feedback — verify with `npx vitest run tests/a11y.test.ts`
 - [ ] 16. Add a headless performance benchmark — verify with `npm run bench` asserting 60fps at 40 enemies
