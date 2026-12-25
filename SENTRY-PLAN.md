@@ -43,7 +43,7 @@ Core logic lives in `src/core/` (pure TS, no DOM, no canvas) and the UI in `src/
 - [x] 12. Run the full test suite `npm test` to confirm the reducer changes don't regress wave/focus/damage/fix/corpus/trace tests, then mark step 10 complete in SENTRY-PLAN.md and commit
 - [x] 13. Build the canvas renderer and input capture bound to the reducer, with the damage-preview HUD — verify with `npm run build` and a happy-dom mount test
 - [x] 14. Add the difficulty curve so wave depth and frame length scale with level — verify with `npx vitest run tests/difficulty.test.ts` asserting monotonic increase
-- [ ] 15. Add keyboard-only accessibility, pause, reduced-motion, and WebAudio feedback — verify with `npx vitest run tests/a11y.test.ts`
+- [x] 15. Add keyboard-only accessibility, pause, reduced-motion, and WebAudio feedback — verify with `npx vitest run tests/a11y.test.ts`
 - [ ] 16. Add a headless performance benchmark — verify with `npm run bench` asserting 60fps at 40 enemies
 - [ ] 17. Wire the plugin surface: `createSiege()` factory, `plugin.json`, and an example adapter that feeds a custom corpus — verify with `node scripts/check-plugin.mjs`
 - [ ] 18. Write the README with run instructions, the scoring formula, seed sharing, and how to wrap the core as a plugin — verify with `npm test && npm run build && ls dist`
