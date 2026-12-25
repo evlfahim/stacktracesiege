@@ -1,0 +1,13 @@
+{
+  "name": "stacktrace-siege",
+  "version": "0.1.0",
+  "description": "Browser typing-defense game where descending enemies carry real stack-trace frames; damage scales by keystroke efficiency and a minimal-fix bonus rewards the shortest correct edit.",
+  "entry": "src/plugin/index.ts",
+  "exports": ["createSiege"],
+  "capabilities": ["canvas", "keyboard", "audio"],
+  "permissions": ["keyboard", "audio"],
+  "core": "src/core/",
+  "ui": "src/ui/",
+  "plugin": "src/plugin/",
+  "example": "examples/custom-corpus.ts"
+}
