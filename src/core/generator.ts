@@ -85,6 +85,12 @@ const FILES = [
   'node_modules/react-dom/cjs/react-dom.development.js',
 ];
 
+/** Extra path segments appended at higher levels to lengthen frames. */
+const DEEP_SEGMENTS = [
+  'components', 'hooks', 'services', 'utils', 'internal', 'adapters',
+  'middleware', 'selectors', 'reducers', 'helpers',
+];
+
 /**
  * Creates a seeded generator over a corpus.
  *
@@ -96,9 +102,17 @@ export function createGenerator(options: GeneratorOptions = {}) {
   const rng: Rng = createRng(options.seed ?? 'siege');
   const corpusRatio = Math.min(1, Math.max(0, options.corpusRatio ?? 0.5));
 
+  /** Mutable current level (≥ 1); raised by the wave spawner as waves progress. */
+  let currentLevel = Math.max(1, Math.floor(options.level ?? 1));
+
   /** Effective difficulty level (≥ 1). */
   function level(): number {
-    return Math.max(1, Math.floor(options.level ?? 1));
+    return currentLevel;
+  }
+
+  /** Sets the difficulty level without resetting the RNG stream. */
+  function setLevel(next: number): void {
+    currentLevel = Math.max(1, Math.floor(next));
   }
 
   /** How many frames a synthesized trace should have at this level. */
@@ -111,7 +125,12 @@ export function createGenerator(options: GeneratorOptions = {}) {
   /** Synthesizes one frame from the corpus vocabulary. */
   function synthFrame(): Frame {
     const fn = rng.pick(FN_NAMES);
-    const file = rng.pick(FILES);
+    let file = rng.pick(FILES);
+    // Higher levels lengthen frames: append extra path segments.
+    const extra = Math.min(4, level() - 1);
+    for (let i = 0; i < extra; i++) {
+      file = file.replace(/\.js$/, `/${rng.pick(DEEP_SEGMENTS)}/${rng.pick(FN_NAMES)}.js`);
+    }
     const line = rng.range(1, 40 + level() * 10);
     const col = rng.range(1, 30);
     // Occasionally emit an anonymous frame (no position), like real traces.
@@ -173,6 +192,7 @@ export function createGenerator(options: GeneratorOptions = {}) {
 
   return {
     generate,
+    setLevel,
     generateWave,
     toRaw,
     /** Exposed for tests/debugging: the underlying RNG. */

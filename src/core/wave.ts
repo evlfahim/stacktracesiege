@@ -123,6 +123,7 @@ export function createWave(options: WaveOptions = {}) {
     corpus: options.corpus ?? DEFAULT_CORPUS,
     level: Math.max(1, Math.floor(options.level ?? 1)),
   });
+  const baseLevel = Math.max(1, Math.floor(options.level ?? 1));
   const maxEnemies = Math.max(1, Math.floor(options.maxEnemies ?? 40));
   const baseInterval = Math.max(MIN_SPAWN_INTERVAL, options.spawnInterval ?? DEFAULT_SPAWN_INTERVAL);
   const baseSpeed = Math.max(0, options.speed ?? DEFAULT_SPEED);
@@ -153,6 +154,9 @@ export function createWave(options: WaveOptions = {}) {
   /** Spawns one enemy immediately (cadence or manual). Returns null at cap. */
   function spawn(): Enemy | null {
     if (enemies.length >= maxEnemies) return null;
+    // Difficulty curve: the generator tracks the current wave number,
+    // so deeper waves produce deeper traces and longer frames.
+    generator.setLevel(baseLevel + wave - 1);
     const generated = generator.generate();
     const frames = generated.trace.frames;
     const frame = frames.length > 0 ? rng.pick(frames) : { fn: '<anonymous>', file: '<anonymous>', line: 0, col: 0 };
@@ -235,6 +239,11 @@ export function createWave(options: WaveOptions = {}) {
     return { seed, time, wave, enemies, breaches, kills, spawnCount, nextSpawnAt };
   }
 
+  /** Current difficulty level (starting level + wave depth). */
+  function level(): number {
+    return baseLevel + wave - 1;
+  }
+
   /** Restarts the simulation from t = 0 with the same seed. */
   function reset(): void {
     time = 0;
@@ -257,6 +266,7 @@ export function createWave(options: WaveOptions = {}) {
   return {
     seed,
     spawn,
+    level,
     tick,
     damage,
     kill,
