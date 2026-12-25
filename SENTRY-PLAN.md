@@ -38,10 +38,12 @@ Core logic lives in `src/core/` (pure TS, no DOM, no canvas) and the UI in `src/
 - [x] 7. Debug the `word()` method in `src/core/focus.ts`: add temporary console.log inside `word()` to print `wordLength`, `wordLiveCharge`, and `minWordLength`, clear vitest cache (`rm -rf node_modules/.vite`), run `npx vitest run tests/focus.test.ts` and inspect output to confirm which branch executes and why `wordCharge` stays 0 — verify by seeing the log output and understanding the root cause
 - [x] 8. Fix the banking logic in `word()` based on the debug findings: ensure `wordLength` is properly tracked and `wordLiveCharge` is correctly subtracted at word completion, then fix the two failing tests (`honors custom options` and `sustained typing across many words`) by correcting their expected values or the implementation — verify with `npx vitest run tests/focus.test.ts` showing all 16 tests passing
 - [x] 9. Run the full test suite `npm test` to confirm the focus meter changes don't break any other tests (especially wave, reducer, damage tests), and verify the 5-seed simulation still passes showing bursts fire deterministically and never from a single isolated word — verify by seeing all tests pass with no regressions
-- [ ] 10. Implement the game reducer (`type`, `submit`, `tick`, `pause`) with invariants on hp/score/lives — verify with `npx vitest run tests/reducer.test.ts` plus a property test for monotonic score
-- [ ] 11. Build the canvas renderer and input capture bound to the reducer, with the damage-preview HUD — verify with `npm run build` and a happy-dom mount test
-- [ ] 12. Add the difficulty curve so wave depth and frame length scale with level — verify with `npx vitest run tests/difficulty.test.ts` asserting monotonic increase
-- [ ] 13. Add keyboard-only accessibility, pause, reduced-motion, and WebAudio feedback — verify with `npx vitest run tests/a11y.test.ts`
-- [ ] 14. Add a headless performance benchmark — verify with `npm run bench` asserting 60fps at 40 enemies
-- [ ] 15. Wire the plugin surface: `createSiege()` factory, `plugin.json`, and an example adapter that feeds a custom corpus — verify with `node scripts/check-plugin.mjs`
-- [ ] 16. Write the README with run instructions, the scoring formula, seed sharing, and how to wrap the core as a plugin — verify with `npm test && npm run build && ls dist`
+- [ ] 10. Fix ensureTarget() in src/core/reducer.ts so it sets targetId when spawning a new enemy, then run `npx vitest run tests/reducer.test.ts` and fix the resulting failures (including the doTick breach test expectations) until the suite passes
+- [ ] 11. Run the monotonic-score property test and the full reducer suite (`npx vitest run tests/reducer.test.ts`), confirming hp/score/lives invariants hold across the property test
+- [ ] 12. Run the full test suite `npm test` to confirm the reducer changes don't regress wave/focus/damage/fix/corpus/trace tests, then mark step 10 complete in SENTRY-PLAN.md and commit
+- [ ] 13. Build the canvas renderer and input capture bound to the reducer, with the damage-preview HUD — verify with `npm run build` and a happy-dom mount test
+- [ ] 14. Add the difficulty curve so wave depth and frame length scale with level — verify with `npx vitest run tests/difficulty.test.ts` asserting monotonic increase
+- [ ] 15. Add keyboard-only accessibility, pause, reduced-motion, and WebAudio feedback — verify with `npx vitest run tests/a11y.test.ts`
+- [ ] 16. Add a headless performance benchmark — verify with `npm run bench` asserting 60fps at 40 enemies
+- [ ] 17. Wire the plugin surface: `createSiege()` factory, `plugin.json`, and an example adapter that feeds a custom corpus — verify with `node scripts/check-plugin.mjs`
+- [ ] 18. Write the README with run instructions, the scoring formula, seed sharing, and how to wrap the core as a plugin — verify with `npm test && npm run build && ls dist`
