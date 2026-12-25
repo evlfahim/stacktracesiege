@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "bench": "vitest bench"
+    "bench": "vite-node bench/bench.ts"
   },
   "devDependencies": {
     "happy-dom": "^15.11.7",
