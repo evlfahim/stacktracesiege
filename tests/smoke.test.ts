@@ -23,6 +23,6 @@ describe('scaffold smoke test', () => {
   it('can import the ui entry module', async () => {
     // Importing ui/main.ts executes mount(); it must not throw.
     await import('../src/ui/main');
-    expect(document.getElementById('app')?.textContent).toContain('scaffold ready');
+    expect(document.getElementById('app')?.textContent).toContain('StackTraceSiege');
   });
 });

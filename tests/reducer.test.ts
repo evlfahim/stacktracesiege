@@ -13,14 +13,6 @@ import {
   type GameState,
 } from '../src/core/reducer';
 
-/** Types the whole target text (one char at a time) and submits. */
-function typeAndSubmit(game: ReturnType<typeof createGame>): GameState {
-  let s = game.state();
-  const text = s.targetText ?? '';
-  for (const ch of text) s = game.type(ch);
-  return game.submit();
-}
-
 describe('createGame — initial state', () => {
   it('starts playing with full hp, lives and zero score', () => {
     const game = createGame({ seed: 'init' });

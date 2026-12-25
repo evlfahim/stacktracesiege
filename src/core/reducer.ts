@@ -23,14 +23,14 @@
 import type { Corpus } from './corpus';
 import { DEFAULT_CORPUS } from './corpus';
 import { computeDamage } from './damage';
-import { detectFixBonus, DEFAULT_FIXES, type Fix, type FocusOptions } from './fix';
+import { detectFixBonus, DEFAULT_FIXES, type Fix } from './fix';
+import type { FocusOptions } from './focus';
 import { createFocusMeter, OVERCLOCK_MULTIPLIER, type FocusMeter, type FocusState } from './focus';
 import { createRng } from './rng';
 import { formatFrame } from './trace';
 import { createWave, type Enemy, type Wave } from './wave';
 
 /** Re-exported so tests can import everything from one module. */
-export type { FocusOptions };
 
 /** Lifecycle status of a game run. */
 export type GameStatus = 'playing' | 'paused' | 'over';
@@ -204,20 +204,6 @@ export function createGame(options: GameOptions = {}): Game {
     }
   }
 
-  /**
-   * Assigns fixes to enemies that have already left the wave (breached).
-   * Called before `wave.tick` so the RNG consumption order matches the
-   * spawn order exactly — keeping reset replays identical to fresh runs.
-   */
-  function assignBreachedFixes(): void {
-    for (const id of breachedIds) {
-      if (seenIds.has(id)) continue;
-      seenIds.add(id);
-      if (bugRng.chance(bugRatio)) {
-        fixes.set(id, DEFAULT_FIXES[bugRng.int(DEFAULT_FIXES.length)]);
-      }
-    }
-  }
 
   function findTarget(): Enemy | undefined {
     if (targetId === null) return undefined;

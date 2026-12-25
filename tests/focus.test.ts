@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHARGE_PER_CORRECT_KEY,
-  CHARGE_PER_ERROR,
   CHARGE_THRESHOLD,
   DECAY_PER_SECOND,
   MIN_WORD_LENGTH,
@@ -14,21 +13,7 @@ import { formatFrame } from '../src/core/trace';
 
 /** Types a word (all correct) and completes it. */
 function typeWord(meter: FocusMeter, word: string): void {
-  for (const ch of word) meter.key(true);
-  meter.word();
-}
-
-/** Types a word with `errors` errors sprinkled in (each error then corrected). */
-function typeWordWithErrors(meter: FocusMeter, word: string, errors: number): void {
-  let left = errors;
-  for (const ch of word) {
-    if (left > 0) {
-      meter.key(false); // wrong key
-      meter.key(true); // corrected
-      left--;
-    }
-    meter.key(true);
-  }
+  for (const _ch of word) meter.key(true);
   meter.word();
 }
 
@@ -201,7 +186,7 @@ describe('isolated-word rule', () => {
     // Finish the last three words ('render', 'reduce', 'expand' — 6 chars
     // each, long): their 18 charge stays live. Still not ready.
     for (const w of words.slice(-3)) {
-      for (const ch of w) meter.key(true);
+      for (const _ch of w) meter.key(true);
       meter.word();
     }
     expect(meter.state().charge).toBe(18);
