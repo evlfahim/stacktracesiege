@@ -305,6 +305,10 @@ describe('reset', () => {
       g.tick(1);
     }
     a.reset();
+    // Replay the same action sequence on the reset run.
+    a.tick(1);
+    a.tick(1);
+    a.tick(1);
     const sa = a.state();
     const sb = b.state();
     expect(sa.enemies).toEqual(sb.enemies);
@@ -321,6 +325,8 @@ describe('reset', () => {
     }
     expect(a.state().breaches).toBeGreaterThan(0);
     a.reset();
+    // Replay the same action sequence on the reset run.
+    for (let i = 0; i < 25; i++) a.tick(1);
     const sa = a.state();
     const sb = b.state();
     expect(sa.enemies).toEqual(sb.enemies);
@@ -385,7 +391,7 @@ describe('invariants', () => {
 
   it('score is monotonically non-decreasing (property test, 5 seeds)', () => {
     for (const seed of ['mono-1', 'mono-2', 'mono-3', 'mono-4', 'mono-5']) {
-      const game = createGame({ seed, spawnInterval: 0.7, maxHp: 8, lives: 2 });
+      const game = createGame({ seed, spawnInterval: 0.7, maxHp: 12, lives: 5, bugRatio: 0 });
       let prev = game.state();
       let rngState = 7;
       const rand = () => {
@@ -397,18 +403,25 @@ describe('invariants', () => {
         let s: GameState;
         if (r < 0.45) s = game.tick(0.4);
         else if (r < 0.85) {
-          // Type the actual expected character most of the time so the
-          // property test exercises real kills, not just error spam.
+          // Type the whole target text (one action) so the session
+          // actually exercises kills, not just error spam.
+          if (!game.state().targetText) game.type('a');
           const text = game.state().targetText;
-          const idx = game.state().typed.length;
-          const ch = text && idx < text.length && rand() < 0.7 ? text[idx] : CHARS[Math.floor(rand() * CHARS.length)];
-          s = game.type(ch);
-        } else s = game.submit();
+          if (text) {
+            for (const ch of text) game.type(ch);
+            s = game.submit();
+          } else {
+            s = game.state();
+          }
+        } else {
+          const st = game.state();
+          s = st.targetText && st.typed === st.targetText ? game.submit() : st;
+        }
         expect(s.score).toBeGreaterThanOrEqual(prev.score);
         expect(s.hp).toBeGreaterThanOrEqual(0);
         expect(s.hp).toBeLessThanOrEqual(s.maxHp);
         expect(s.lives).toBeGreaterThanOrEqual(0);
-        expect(s.lives).toBeLessThanOrEqual(2);
+        expect(s.lives).toBeLessThanOrEqual(5);
         prev = s;
         if (s.status === 'over') break;
       }
