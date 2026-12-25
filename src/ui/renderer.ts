@@ -18,6 +18,8 @@ export interface RendererOptions {
   width?: number;
   /** Logical height in CSS pixels. */
   height?: number;
+  /** When true, animated effects (glow/pulse) are skipped. */
+  reducedMotion?: boolean;
 }
 
 export interface Renderer {
@@ -46,6 +48,7 @@ export function createRenderer(options: RendererOptions): Renderer {
   const canvas = options.canvas;
   const width = options.width ?? 960;
   const height = options.height ?? 640;
+  const reducedMotion = options.reducedMotion ?? false;
   const ctx = canvas.getContext('2d');
 
   function resize(): void {
@@ -83,12 +86,18 @@ export function createRenderer(options: RendererOptions): Renderer {
       const boxW = Math.min(360, width - 60);
       const boxH = 34;
       const bx = Math.max(8, Math.min(width - boxW - 8, ex - boxW / 2));
+      if (isTarget && state.focus.overclocked && !reducedMotion) {
+        ctx.save();
+        ctx.shadowColor = COLORS.good;
+        ctx.shadowBlur = 12;
+      }
       ctx.fillStyle = isTarget ? COLORS.enemyTarget : isBug ? COLORS.enemyBug : COLORS.enemy;
       ctx.globalAlpha = isTarget ? 0.95 : 0.75;
       ctx.beginPath();
       ctx.roundRect(bx, ey, boxW, boxH, 6);
       ctx.fill();
       ctx.globalAlpha = 1;
+      if (isTarget && state.focus.overclocked && !reducedMotion) ctx.restore();
       ctx.fillStyle = COLORS.text;
       ctx.font = '12px monospace';
       ctx.textBaseline = 'middle';

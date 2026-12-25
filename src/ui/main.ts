@@ -9,6 +9,7 @@ import { createGame, type GameState } from '../core/reducer';
 import { createAudio } from './audio';
 import { createInput } from './input';
 import { createRenderer } from './renderer';
+import { createAnnouncer, isReducedMotion, statusAnnouncement } from './a11y';
 
 const WIDTH = 960;
 const HEIGHT = 640;
@@ -35,14 +36,18 @@ function mount(): void {
   hint.style.cssText = 'font-size:12px;color:#8b949e;margin:0;';
   root.appendChild(hint);
 
+  const announcer = createAnnouncer(root);
+  const reducedMotion = isReducedMotion();
+
   const game = createGame({ seed: new URLSearchParams(window.location.search).get('seed') ?? 'siege' });
-  const renderer = createRenderer({ canvas, width: WIDTH, height: HEIGHT });
+  const renderer = createRenderer({ canvas, width: WIDTH, height: HEIGHT, reducedMotion });
   const audio = createAudio();
 
   let lastState: GameState = game.state();
   let lastKills = 0;
   let lastBreaches = 0;
   let lastBursts = 0;
+  let lastStatus = lastState.status;
 
   function render(): void {
     lastState = game.state();
@@ -53,6 +58,10 @@ function mount(): void {
     lastKills = lastState.kills;
     lastBreaches = lastState.breaches;
     lastBursts = lastState.focus.bursts;
+    if (lastState.status !== lastStatus) {
+      announcer.announce(statusAnnouncement(lastState.status));
+      lastStatus = lastState.status;
+    }
   }
 
   const input = createInput({
@@ -93,7 +102,7 @@ function mount(): void {
   raf = requestAnimationFrame(loop);
 
   // Expose for debugging / tests.
-  (window as unknown as { __siege?: unknown }).__siege = { game, renderer, input, audio, destroy: () => { cancelAnimationFrame(raf); input.destroy(); audio.destroy(); } };
+  (window as unknown as { __siege?: unknown }).__siege = { game, renderer, input, audio, announcer, destroy: () => { cancelAnimationFrame(raf); input.destroy(); audio.destroy(); announcer.destroy(); } };
 }
 
 mount();
