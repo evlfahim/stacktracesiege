@@ -46,4 +46,4 @@ Core logic lives in `src/core/` (pure TS, no DOM, no canvas) and the UI in `src/
 - [x] 15. Add keyboard-only accessibility, pause, reduced-motion, and WebAudio feedback — verify with `npx vitest run tests/a11y.test.ts`
 - [x] 16. Add a headless performance benchmark — verify with `npm run bench` asserting 60fps at 40 enemies
 - [x] 17. Wire the plugin surface: `createSiege()` factory, `plugin.json`, and an example adapter that feeds a custom corpus — verify with `node scripts/check-plugin.mjs`
-- [ ] 18. Write the README with run instructions, the scoring formula, seed sharing, and how to wrap the core as a plugin — verify with `npm test && npm run build && ls dist`
+- [x] 18. Write the README with run instructions, the scoring formula, seed sharing, and how to wrap the core as a plugin — verify with `npm test && npm run build && ls dist`
