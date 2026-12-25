@@ -233,6 +233,13 @@ export function createGame(options: GameOptions = {}): Game {
   function ensureTarget(): Enemy | null {
     let enemy = findTarget() ?? null;
     if (!enemy) {
+      // Prefer an existing live enemy over spawning a new one.
+      const enemies = wave.state().enemies;
+      if (enemies.length > 0) {
+        enemy = enemies[0];
+        targetId = enemy.id;
+        return enemy;
+      }
       assignFixes();
       const spawned = wave.spawn();
       assignFixes();
@@ -306,13 +313,17 @@ export function createGame(options: GameOptions = {}): Game {
     const enemy = findTarget();
     if (!enemy) return state();
     const text = targetTextOf(enemy);
-    if (typed.length >= text.length) return state(); // already complete; use submit
-    const correct = char === text[typed.length];
+    // Typing beyond the target length is allowed: the extra keystrokes
+    // are recorded in `typed` (so a longer-but-correct edit is rejected
+    // at submit time) and counted as errors. A wrong char within the
+    // target length is an error and does not advance `typed`.
+    const correct = typed.length < text.length && char === text[typed.length];
     focus.key(correct);
     charsTyped++;
     if (correct) {
       typed += char;
     } else {
+      if (typed.length >= text.length) typed += char;
       errors++;
     }
     // Overclock fires automatically the moment the meter is ready.
@@ -360,6 +371,8 @@ export function createGame(options: GameOptions = {}): Game {
     // fix-assignment RNG stays in spawn order.
     assignFixes();
     const events = wave.tick(dt);
+    // Assign fixes to any enemies spawned during this tick.
+    assignFixes();
     // The t = 0 spawn (if any) becomes the default typing target.
     if (targetId === null) {
       const first = wave.state().enemies[0];
